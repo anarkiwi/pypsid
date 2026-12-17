@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pypsid"
+version = "0.1.0"
+description = "Read, write and check PSID/RSID (.sid) C64 music files."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+authors = [{ name = "Josh Bailey", email = "josh@overlyspecific.com" }]
+keywords = ["sid", "psid", "rsid", "c64", "hvsc"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Operating System :: POSIX :: Linux",
+    "Topic :: Multimedia :: Sound/Audio",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "black",
+    "hypothesis",
+    "pylint",
+    "pysayme>=0.6.0",
+    "pytest",
+    "pytest-cov",
+    "pytest-xdist",
+    "tqdm",
+]
+
+[project.urls]
+Homepage = "https://github.com/anarkiwi/pypsid"
+
+[tool.setuptools.packages.find]
+include = ["pypsid*"]
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+
+[tool.pylint.main]
+fail-under = 10
+
+[tool.pylint."messages control"]
+# A header has as many fields as the format: the design counts don't apply.
+disable = [
+    "missing-function-docstring",
+    "too-few-public-methods",
+    "too-many-arguments",
+    "too-many-instance-attributes",
+    "too-many-locals",
+    "too-many-positional-arguments",
+    "too-many-return-statements",
+]
+
+[tool.pysayme]
+roots = ["pypsid", "tests", "tools"]
+behaviour = true
+vectorize = true
