@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: black --check
+        run: black --check pypsid tests tools
+      - name: pylint
+        run: pylint pypsid tests tools
+      - name: pysayme (behaviour mode)
+        run: pysayme check
+      - name: pytest + coverage (> 85%)
+        run: pytest -n auto --cov=pypsid --cov-report=term-missing --cov-fail-under=85
+
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Wheel imports with no dependencies
+        run: |
+          pip install build
+          python -m build
+          python -m venv /tmp/wheel
+          /tmp/wheel/bin/pip install dist/*.whl
+          cd "$RUNNER_TEMP"
+          /tmp/wheel/bin/python -I -c "import pypsid"
