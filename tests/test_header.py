@@ -28,3 +28,17 @@ def test_speed_bits_select_each_song_s_timer():
         True,
     ]
     assert parse_sid_header(header.to_bytes()).speed == header.speed
+
+
+@pytest.mark.parametrize(
+    "magic,version,flags,basic",
+    [
+        (b"RSID", 2, 0x02, True),
+        (b"RSID", 2, 0x00, False),
+        (b"PSID", 2, 0x02, False),
+        (b"RSID", 1, 0x02, False),
+    ],
+)
+def test_basic_flag_is_an_rsid_s_bit_1(magic, version, flags, basic):
+    sid = build_psid(b"\x00", 0x0801, init=0, magic=magic, version=version, flags=flags)
+    assert parse_sid_header(sid).is_basic is basic

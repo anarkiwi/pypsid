@@ -51,6 +51,7 @@ _THIRD_SID_POS = 0x7B  # v4: 3rd SID address byte; v5: sidAddressConfigStart
 _V2_HEADER_LEN = 0x7C  # PSID/RSID v2 header size (data follows immediately)
 _META_LEN = 3 * _STR_LEN  # v5: name, author and released share this area
 
+FLAG_BASIC = 1 << 1  # RSID v2+: the C64 BASIC flag (load $0801, init 0)
 FLAG_SONG_LENGTHS = 1 << 10  # v5: song-length table appended after the payload
 FLAG_FM_OPL = 1 << 11  # v5: needs an SFX Sound Expander compatible OPL at $DFxx
 _SONG_LENGTH_SIZE = 4
@@ -263,6 +264,12 @@ class SidHeader:
     @property
     def is_rsid(self) -> bool:
         return self.magic == RSID_MAGIC
+
+    @property
+    def is_basic(self) -> bool:
+        """True when a v2+ RSID's C64 BASIC flag (``flags`` bit 1) is set: the image is a
+        BASIC program at $0801, started with ``RUN``, and init is 0."""
+        return self.is_rsid and self.version >= 2 and bool(self.flags & FLAG_BASIC)
 
     @property
     def is_ntsc(self) -> bool:
