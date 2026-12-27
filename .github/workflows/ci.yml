@@ -30,10 +30,15 @@ jobs:
         run: black --check pypsid tests tools
       - name: pylint
         run: pylint pypsid tests tools
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/pysayme
+          key: pysayme-${{ runner.os }}-${{ matrix.python }}-${{ hashFiles('pyproject.toml') }}
+          restore-keys: pysayme-${{ runner.os }}-${{ matrix.python }}-
       - name: pysayme (behaviour mode)
         run: pysayme check
       - name: pytest + coverage (> 85%)
-        run: pytest -n auto --cov=pypsid --cov-report=term-missing --cov-fail-under=85
+        run: pytest -n auto -p no:pysayme --cov=pypsid --cov-report=term-missing --cov-fail-under=85
 
   wheel:
     runs-on: ubuntu-latest
